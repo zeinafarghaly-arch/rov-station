@@ -1,0 +1,41 @@
+{
+  "name": "default",
+  "match": {
+    "controller_names": ["xbox", "x-box", "xinput"],
+    "guids": []
+  },
+  "axes": {
+    "0": { "action": "sway", "deadzone": 0.12 },
+    "1": { "action": "surge", "deadzone": 0.12, "invert": true },
+    "2": { "action": "yaw", "deadzone": 0.12 },
+    "3": { "action": "heave", "deadzone": 0.12, "invert": true }
+  },
+  "buttons": {
+    "0": "lights_toggle",
+    "1": "gripper_toggle",
+    "2": "camera_next",
+    "3": "mode_next",
+    "6": "disarm",
+    "7": "arm"
+  },
+  "hats": {
+    "0": {
+      "up": "camera_tilt_up",
+      "down": "camera_tilt_down",
+      "left": "gain_down",
+      "right": "gain_up"
+    }
+  },
+  "keys": {
+    "w": { "axis": "surge", "value": 1.0 },
+    "s": { "axis": "surge", "value": -1.0 },
+    "d": { "axis": "sway", "value": 1.0 },
+    "a": { "axis": "sway", "value": -1.0 },
+    "e": { "axis": "yaw", "value": 1.0 },
+    "q": { "axis": "yaw", "value": -1.0 },
+    "up": { "axis": "heave", "value": 1.0 },
+    "down": { "axis": "heave", "value": -1.0 },
+    "return": { "button": "arm" },
+    "space": { "button": "disarm" }
+  }
+}

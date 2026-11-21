@@ -1,0 +1,169 @@
+"""Application wiring: builds the bus, config, services and runs until interrupted."""
+
+from __future__ import annotations
+
+import argparse
+import logging
+import signal
+import sys
+import threading
+import time
+from pathlib import Path
+
+from .core.bus import EventBus
+from .core.config import Config, ConfigError
+from .core.events import Topics
+from .core.logging_setup import setup_logging
+from .core.messages import InputSnapshot, Notification
+from .core.service import Service
+from .input import InputPoller, ProfileManager, ProfileService, create_backend
+
+log = logging.getLogger(__name__)
+
+_PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+class ConsoleMonitor(Service):
+    """Headless operator display: prints notifications and (optionally) live input state.
+
+    It is just another bus subscriber, which is the point: the GUI will be one too.
+    """
+
+    name = "console-monitor"
+
+    def __init__(self, bus: EventBus, show_state: bool, state_hz: float = 5.0) -> None:
+        super().__init__(bus)
+        self._show_state = show_state
+        self._min_gap = 1.0 / state_hz
+        self._sub = None
+
+    def setup(self) -> None:
+        self._sub = self.bus.subscribe(
+            Topics.UI_NOTIFY,
+            Topics.INPUT_STATE,
+            Topics.INPUT_BUTTON,
+            Topics.INPUT_PROFILE_CHANGED,
+            maxsize=500,
+        )
+
+    def run(self) -> None:
+        assert self._sub is not None
+        last_print = 0.0
+        last_line = ""
+        while not self.stopping:
+            event = self._sub.get(timeout=0.2)
+            if event is None:
+                continue
+            if event.topic == Topics.UI_NOTIFY:
+                note: Notification = event.payload
+                print(f"[{note.level.upper()}] {note.message}", flush=True)
+            elif event.topic == Topics.INPUT_BUTTON and self._show_state:
+                press = event.payload
+                print(f"  button {press.action}: {'down' if press.pressed else 'up'}", flush=True)
+            elif event.topic == Topics.INPUT_STATE and self._show_state:
+                now = time.monotonic()
+                if now - last_print < self._min_gap:
+                    continue
+                line = self._format(event.payload)
+                if line != last_line:
+                    print(line, flush=True)
+                    last_line, last_print = line, now
+
+    @staticmethod
+    def _format(snap: InputSnapshot) -> str:
+        axes = " ".join(f"{name}={value:+.2f}" for name, value in sorted(snap.axes.items()))
+        held = ",".join(sorted(a for a, on in snap.buttons.items() if on)) or "-"
+        return f"{snap.controller or 'no controller':<24} {axes} | buttons: {held}"
+
+
+class Application:
+    def __init__(self, config: Config, monitor: bool = False) -> None:
+        self.config = config
+        setup_logging(config)
+        self.bus = EventBus()
+        self.profiles = ProfileManager(
+            config.resolve_path(config.get("input.profiles_dir")),
+            str(config.get("input.default_profile")),
+        )
+        self.profiles.load_all()
+        self._shutdown = threading.Event()
+
+        # Start order matters only in that the monitor should be listening first.
+        # Phase 2+ services (MNFLTY networking, MAVLink, video, GUI) are appended here.
+        self.services: list[Service] = [
+            ConsoleMonitor(self.bus, show_state=monitor),
+            ProfileService(self.bus, config, self.profiles),
+            InputPoller(self.bus, config, create_backend(config), self.profiles),
+        ]
+
+    def start(self) -> None:
+        for service in self.services:
+            service.start()
+        log.info("Started %d service(s)", len(self.services))
+
+    def stop(self) -> None:
+        self.bus.publish(Topics.SYSTEM_SHUTDOWN)
+        for service in reversed(self.services):
+            service.stop()
+        for service in reversed(self.services):
+            service.join(timeout=3.0)
+            if service.is_alive():
+                log.warning("Service %s did not stop in time", service.name)
+        log.info("Shutdown complete")
+
+    def request_shutdown(self) -> None:
+        self._shutdown.set()
+
+    def run(self) -> int:
+        signal.signal(signal.SIGINT, lambda *_: self.request_shutdown())
+        signal.signal(signal.SIGTERM, lambda *_: self.request_shutdown())
+        self.start()
+        try:
+            while not self._shutdown.wait(0.5):
+                dead = [s.name for s in self.services if not s.is_alive()]
+                if dead:
+                    log.critical("Service(s) died: %s - shutting down", ", ".join(dead))
+                    return 1
+        finally:
+            self.stop()
+        return 0
+
+
+def _parse_args(argv: list[str] | None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(prog="rovctl", description="Operator station (Phase 1)")
+    parser.add_argument(
+        "--config", type=Path, default=_PROJECT_ROOT / "config" / "default.json", help="base config"
+    )
+    parser.add_argument("--monitor", action="store_true", help="print live input state")
+    parser.add_argument("--backend", choices=["pygame", "fake"], help="override input.backend")
+    parser.add_argument("--profile", help="override input.default_profile")
+    parser.add_argument("--poll-hz", type=float, help="override input.poll_hz")
+    parser.add_argument(
+        "--log-level",
+        choices=["DEBUG", "INFO", "WARNING", "ERROR"],
+        help="override console log level",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _parse_args(argv)
+    try:
+        # config/local.json (git-ignored) layers per-machine overrides on top of the base.
+        config = Config.load(args.config, args.config.with_name("local.json"))
+        if args.backend:
+            config.set("input.backend", args.backend)
+        if args.profile:
+            config.set("input.default_profile", args.profile)
+        if args.poll_hz:
+            config.set("input.poll_hz", args.poll_hz)
+        if args.log_level:
+            config.set("logging.console_level", args.log_level)
+    except ConfigError as exc:
+        print(f"Configuration error: {exc}", file=sys.stderr)
+        return 2
+    return Application(config, monitor=args.monitor).run()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

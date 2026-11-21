@@ -1,0 +1,37 @@
+{
+  "name": "ps4",
+  "match": {
+    "controller_names": [
+      "ps4",
+      "dualshock",
+      "wireless controller",
+      "dualsense"
+    ],
+    "guids": []
+  },
+  "axes": {
+    "0": { "action": "sway", "deadzone": 0.15 },
+    "1": { "action": "surge", "deadzone": 0.15, "invert": true },
+    "3": { "action": "yaw", "deadzone": 0.15 },
+    "4": { "action": "heave", "deadzone": 0.15, "invert": true }
+  },
+  "buttons": {
+    "0": "lights_toggle",
+    "1": "gripper_toggle",
+    "2": "camera_next",
+    "3": "mode_next",
+    "8": "disarm",
+    "9": "arm"
+  },
+  "hats": {
+    "0": {
+      "up": "camera_tilt_up",
+      "down": "camera_tilt_down",
+      "left": "gain_down",
+      "right": "gain_up"
+    }
+  },
+  "keys": {
+    "space": { "button": "disarm" }
+  }
+}
