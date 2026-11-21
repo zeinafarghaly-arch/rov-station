@@ -1,0 +1,39 @@
+{
+  "logging": {
+    "level": "INFO",
+    "console_level": "INFO",
+    "file": "logs/rovctl.log",
+    "max_bytes": 1048576,
+    "backup_count": 5
+  },
+  "input": {
+    "backend": "pygame",
+    "poll_hz": 50,
+    "default_deadzone": 0.1,
+    "hotplug_retry_s": 1.0,
+    "profiles_dir": "config/profiles",
+    "default_profile": "default",
+    "profile_watch_interval_s": 1.0,
+    "keyboard": {
+      "enabled": true,
+      "source": "window"
+    }
+  },
+  "mnflty": {
+    "_note": "Reserved for Phase 2 - placeholder values",
+    "host": "192.168.2.2",
+    "port": 5000
+  },
+  "mavlink": {
+    "_note": "Reserved for Phase 2+ - placeholder values",
+    "connection": "serial",
+    "serial_device": "/dev/ttyACM0",
+    "baud": 115200,
+    "udp_port": 14550
+  },
+  "video": {
+    "_note": "Reserved for Phase 2+ - placeholder values",
+    "host": "0.0.0.0",
+    "port": 5600
+  }
+}
