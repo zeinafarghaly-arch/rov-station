@@ -1,0 +1,37 @@
+"""Event envelope and the canonical topic names used on the bus."""
+
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass, field
+from typing import Any
+
+
+@dataclass(frozen=True)
+class Event:
+    """Immutable message delivered to bus subscribers."""
+
+    topic: str
+    payload: Any = None
+    ts: float = field(default_factory=time.monotonic)
+
+
+class Topics:
+    """Topic names. Modules agree on these strings, never on each other's internals."""
+
+    INPUT_STATE = "input.state"
+    INPUT_BUTTON = "input.button"
+    INPUT_KEY = "input.key"
+    INPUT_DEVICE_CONNECTED = "input.device.connected"
+    INPUT_DEVICE_DISCONNECTED = "input.device.disconnected"
+    INPUT_PROFILE_CHANGED = "input.profile.changed"
+
+    INPUT_PROFILE_SELECT = "input.profile.select"  # payload: profile name (str)
+    INPUT_PROFILE_SAVE = "input.profile.save"  # payload: profile dict
+    INPUT_PROFILES_RELOAD = "input.profiles.reload"  # payload: None
+
+    GUI_KEY = "gui.key"
+
+    UI_NOTIFY = "ui.notify"
+
+    SYSTEM_SHUTDOWN = "system.shutdown"

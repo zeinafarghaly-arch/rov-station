@@ -1,0 +1,52 @@
+"""Payload types carried by bus events. Frozen so they are safe to share across threads."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+
+@dataclass(frozen=True)
+class InputSnapshot:
+    """One fixed-rate sample of operator intent. Treat the dicts as read-only."""
+
+    seq: int
+    ts: float
+    controller: str | None
+    axes: dict[str, float] = field(default_factory=dict)
+    buttons: dict[str, bool] = field(default_factory=dict)
+    keys_down: frozenset[str] = frozenset()
+
+
+@dataclass(frozen=True)
+class ButtonEvent:
+    action: str
+    pressed: bool
+    ts: float
+
+
+@dataclass(frozen=True)
+class KeyPress:
+    key: str
+    down: bool
+    action: str | None = None
+
+
+@dataclass(frozen=True)
+class DeviceEvent:
+    instance_id: int
+    name: str
+    guid: str
+    connected: bool
+
+
+@dataclass(frozen=True)
+class ProfileChanged:
+    name: str
+    reason: str
+
+
+@dataclass(frozen=True)
+class Notification:
+    level: str  # "info" | "warning" | "error"
+    message: str
+    source: str
