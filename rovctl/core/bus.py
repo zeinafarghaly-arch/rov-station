@@ -1,10 +1,3 @@
-"""Thread-safe publish/subscribe event bus.
-
-Every subscriber owns a bounded queue. ``publish`` never blocks: if a subscriber is slow
-its oldest event is dropped, so a stalled GUI or network thread can never stall input
-sampling. Subscribers pull events from their own thread with ``get``/``drain``.
-"""
-
 from __future__ import annotations
 
 import queue

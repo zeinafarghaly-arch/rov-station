@@ -1,5 +1,3 @@
-"""Event envelope and the canonical topic names used on the bus."""
-
 from __future__ import annotations
 
 import time
@@ -35,3 +33,7 @@ class Topics:
     UI_NOTIFY = "ui.notify"
 
     SYSTEM_SHUTDOWN = "system.shutdown"
+    MAVLINK_TELEMETRY = "mavlink.telemetry"
+    MAVLINK_ARM = "mavlink.command.arm"
+    MAVLINK_DISARM = "mavlink.command.disarm"
+    MAVLINK_SET_MODE = "mavlink.command.set_mode"

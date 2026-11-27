@@ -1,5 +1,3 @@
-"""Payload types carried by bus events. Frozen so they are safe to share across threads."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -50,3 +48,17 @@ class Notification:
     level: str  # "info" | "warning" | "error"
     message: str
     source: str
+
+@dataclass(frozen=True)
+class TelemetrySnapshot:
+    """Latest telemetry received from the ROV."""
+
+    armed: bool | None = None
+    mode: str | None = None
+    depth_m: float | None = None
+
+@dataclass(frozen=True)
+class SetModeRequest:
+    """Request a change to the vehicle's flight mode."""
+
+    mode: str

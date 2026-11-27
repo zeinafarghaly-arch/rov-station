@@ -1,5 +1,3 @@
-"""Application wiring: builds the bus, config, services and runs until interrupted."""
-
 from __future__ import annotations
 
 import argparse
@@ -17,6 +15,7 @@ from .core.logging_setup import setup_logging
 from .core.messages import InputSnapshot, Notification
 from .core.service import Service
 from .input import InputPoller, ProfileManager, ProfileService, create_backend
+from .mavlink.service import MAVLinkService
 
 log = logging.getLogger(__name__)
 
@@ -43,6 +42,7 @@ class ConsoleMonitor(Service):
             Topics.INPUT_STATE,
             Topics.INPUT_BUTTON,
             Topics.INPUT_PROFILE_CHANGED,
+            Topics.MAVLINK_TELEMETRY,
             maxsize=500,
         )
 
@@ -57,6 +57,14 @@ class ConsoleMonitor(Service):
             if event.topic == Topics.UI_NOTIFY:
                 note: Notification = event.payload
                 print(f"[{note.level.upper()}] {note.message}", flush=True)
+            elif event.topic == Topics.MAVLINK_TELEMETRY:
+                telemetry = event.payload
+                print(
+                    f"[TELEMETRY] Armed: {telemetry.armed} | "
+                    f"Mode: {telemetry.mode} | "
+                    f"Depth: {telemetry.depth_m} m",
+                    flush=True,
+                )
             elif event.topic == Topics.INPUT_BUTTON and self._show_state:
                 press = event.payload
                 print(f"  button {press.action}: {'down' if press.pressed else 'up'}", flush=True)
@@ -88,12 +96,12 @@ class Application:
         self.profiles.load_all()
         self._shutdown = threading.Event()
 
-        # Start order matters only in that the monitor should be listening first.
-        # Phase 2+ services (MNFLTY networking, MAVLink, video, GUI) are appended here.
+       
         self.services: list[Service] = [
-            ConsoleMonitor(self.bus, show_state=monitor),
-            ProfileService(self.bus, config, self.profiles),
-            InputPoller(self.bus, config, create_backend(config), self.profiles),
+           ConsoleMonitor(self.bus, show_state=monitor),
+           MAVLinkService(self.bus),
+           ProfileService(self.bus, config, self.profiles),
+           InputPoller(self.bus, config, create_backend(config), self.profiles),
         ]
 
     def start(self) -> None:
@@ -149,7 +157,6 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
     try:
-        # config/local.json (git-ignored) layers per-machine overrides on top of the base.
         config = Config.load(args.config, args.config.with_name("local.json"))
         if args.backend:
             config.set("input.backend", args.backend)
