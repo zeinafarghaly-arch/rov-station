@@ -19,17 +19,13 @@
       "source": "window"
     }
   },
-  "mnflty": {
-    "_note": "Reserved for Phase 2 - placeholder values",
-    "host": "192.168.2.2",
-    "port": 5000
-  },
   "mavlink": {
-    "_note": "Reserved for Phase 2+ - placeholder values",
-    "connection": "serial",
-    "serial_device": "/dev/ttyACM0",
-    "baud": 115200,
-    "udp_port": 14550
+    "connection": "udpin:0.0.0.0:14550",
+    "send_hz": 20,
+    "heartbeat_timeout_s": 3.0,
+    "input_timeout_s": 0.5,
+    "command_timeout_s": 3.0,
+    "modes": ["MANUAL", "STABILIZE", "ALT_HOLD"]
   },
   "video": {
     "_note": "Reserved for Phase 2+ - placeholder values",

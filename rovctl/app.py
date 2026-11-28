@@ -37,19 +37,16 @@ class ConsoleMonitor(Service):
         self._sub = None
 
     def setup(self) -> None:
-        self._sub = self.bus.subscribe(
-            Topics.UI_NOTIFY,
-            Topics.INPUT_STATE,
-            Topics.INPUT_BUTTON,
-            Topics.INPUT_PROFILE_CHANGED,
-            Topics.MAVLINK_TELEMETRY,
-            maxsize=500,
-        )
+        topics = [Topics.UI_NOTIFY, Topics.MAVLINK_TELEMETRY]
+        if self._show_state:
+            topics += [Topics.INPUT_STATE, Topics.INPUT_BUTTON]
+        self._sub = self.bus.subscribe(*topics, maxsize=500)
 
     def run(self) -> None:
         assert self._sub is not None
         last_print = 0.0
         last_line = ""
+        last_telemetry = None
         while not self.stopping:
             event = self._sub.get(timeout=0.2)
             if event is None:
@@ -59,16 +56,19 @@ class ConsoleMonitor(Service):
                 print(f"[{note.level.upper()}] {note.message}", flush=True)
             elif event.topic == Topics.MAVLINK_TELEMETRY:
                 telemetry = event.payload
+                if telemetry == last_telemetry:
+                    continue
+                last_telemetry = telemetry
                 print(
                     f"[TELEMETRY] Armed: {telemetry.armed} | "
                     f"Mode: {telemetry.mode} | "
                     f"Depth: {telemetry.depth_m} m",
                     flush=True,
                 )
-            elif event.topic == Topics.INPUT_BUTTON and self._show_state:
+            elif event.topic == Topics.INPUT_BUTTON:
                 press = event.payload
                 print(f"  button {press.action}: {'down' if press.pressed else 'up'}", flush=True)
-            elif event.topic == Topics.INPUT_STATE and self._show_state:
+            elif event.topic == Topics.INPUT_STATE:
                 now = time.monotonic()
                 if now - last_print < self._min_gap:
                     continue
@@ -95,13 +95,11 @@ class Application:
         )
         self.profiles.load_all()
         self._shutdown = threading.Event()
-
-       
         self.services: list[Service] = [
-           ConsoleMonitor(self.bus, show_state=monitor),
-           MAVLinkService(self.bus),
-           ProfileService(self.bus, config, self.profiles),
-           InputPoller(self.bus, config, create_backend(config), self.profiles),
+            ConsoleMonitor(self.bus, show_state=monitor),
+            MAVLinkService(self.bus, config.get("mavlink")),
+            ProfileService(self.bus, config, self.profiles),
+            InputPoller(self.bus, config, create_backend(config), self.profiles),
         ]
 
     def start(self) -> None:

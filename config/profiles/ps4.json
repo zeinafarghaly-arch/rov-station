@@ -32,6 +32,15 @@
     }
   },
   "keys": {
+    "w": { "axis": "surge", "value": 1.0 },
+    "s": { "axis": "surge", "value": -1.0 },
+    "d": { "axis": "sway", "value": 1.0 },
+    "a": { "axis": "sway", "value": -1.0 },
+    "e": { "axis": "yaw", "value": 1.0 },
+    "q": { "axis": "yaw", "value": -1.0 },
+    "up": { "axis": "heave", "value": 1.0 },
+    "down": { "axis": "heave", "value": -1.0 },
+    "return": { "button": "arm" },
     "space": { "button": "disarm" }
   }
 }
