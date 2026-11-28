@@ -37,3 +37,5 @@ class Topics:
     MAVLINK_ARM = "mavlink.command.arm"
     MAVLINK_DISARM = "mavlink.command.disarm"
     MAVLINK_SET_MODE = "mavlink.command.set_mode"
+    ADMIN_REQUEST = "admin.request"
+    ADMIN_RESULT = "admin.result"

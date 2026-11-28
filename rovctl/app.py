@@ -8,6 +8,7 @@ import threading
 import time
 from pathlib import Path
 
+from .admin import AdminService
 from .core.bus import EventBus
 from .core.config import Config, ConfigError
 from .core.events import Topics
@@ -98,6 +99,7 @@ class Application:
         self.services: list[Service] = [
             ConsoleMonitor(self.bus, show_state=monitor),
             MAVLinkService(self.bus, config.get("mavlink")),
+            AdminService(self.bus, config.get("admin", {})),
             ProfileService(self.bus, config, self.profiles),
             InputPoller(self.bus, config, create_backend(config), self.profiles),
         ]

@@ -27,6 +27,11 @@
     "command_timeout_s": 3.0,
     "modes": ["MANUAL", "STABILIZE", "ALT_HOLD"]
   },
+  "admin": {
+    "host": "192.168.2.2",
+    "port": 5001,
+    "timeout_s": 25
+  },
   "video": {
     "_note": "Reserved for Phase 2+ - placeholder values",
     "host": "0.0.0.0",

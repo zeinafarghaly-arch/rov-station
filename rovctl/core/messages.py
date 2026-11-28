@@ -62,3 +62,19 @@ class SetModeRequest:
     """Request a change to the vehicle's flight mode."""
 
     mode: str
+
+
+@dataclass(frozen=True)
+class AdminRequest:
+    """An admin command for the bottomside computer."""
+
+    command: str  # "status" | "restart" | "reboot" | "poweroff"
+    service: str | None = None
+
+
+@dataclass(frozen=True)
+class AdminResult:
+    command: str
+    ok: bool
+    message: str
+    data: dict = field(default_factory=dict)
