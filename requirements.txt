@@ -1,4 +1,4 @@
-pygame>=2.5
+pygame-ce>=2.5
 pytest>=8
 ruff>=0.5
 pymavlink>=2.4
