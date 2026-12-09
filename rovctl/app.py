@@ -17,6 +17,8 @@ from .core.messages import InputSnapshot, Notification
 from .core.service import Service
 from .input import InputPoller, ProfileManager, ProfileService, create_backend
 from .mavlink.service import MAVLinkService
+from .payload.service import PayloadService
+from .video.viewer import VideoService
 
 log = logging.getLogger(__name__)
 
@@ -24,11 +26,6 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 class ConsoleMonitor(Service):
-    """Headless operator display: prints notifications and (optionally) live input state.
-
-    It is just another bus subscriber, which is the point: the GUI will be one too.
-    """
-
     name = "console-monitor"
 
     def __init__(self, bus: EventBus, show_state: bool, state_hz: float = 5.0) -> None:
@@ -100,6 +97,8 @@ class Application:
             ConsoleMonitor(self.bus, show_state=monitor),
             MAVLinkService(self.bus, config.get("mavlink")),
             AdminService(self.bus, config.get("admin", {})),
+            PayloadService(self.bus, config.get("payload", {})),
+            VideoService(self.bus, config.get("video", {})),
             ProfileService(self.bus, config, self.profiles),
             InputPoller(self.bus, config, create_backend(config), self.profiles),
         ]

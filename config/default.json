@@ -32,9 +32,19 @@
     "port": 5001,
     "timeout_s": 25
   },
+  "payload": {
+    "host": "192.168.2.2",
+    "port": 5002,
+    "heartbeat_s": 1.0,
+    "timeout_s": 3.0,
+    "command_timeout_s": 1.0,
+    "backoff_min_s": 0.5,
+    "backoff_max_s": 8.0
+  },
   "video": {
-    "_note": "Reserved for Phase 2+ - placeholder values",
     "host": "0.0.0.0",
-    "port": 5600
+    "port": 5600,
+    "offline_s": 2.0,
+    "overlay": true
   }
 }

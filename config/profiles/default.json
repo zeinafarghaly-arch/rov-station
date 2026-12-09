@@ -36,6 +36,10 @@
     "up": { "axis": "heave", "value": 1.0 },
     "down": { "axis": "heave", "value": -1.0 },
     "return": { "button": "arm" },
-    "space": { "button": "disarm" }
+    "space": { "button": "disarm" },
+    "g": { "button": "gripper_toggle" },
+    "h": { "button": "gripper2_toggle" },
+    "p": { "button": "pump1_toggle" },
+    "o": { "button": "pump2_toggle" }
   }
 }

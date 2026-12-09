@@ -78,3 +78,43 @@ class AdminResult:
     ok: bool
     message: str
     data: dict = field(default_factory=dict)
+
+@dataclass(frozen=True)
+class PayloadCommand:
+    """Ask the microcontroller to do something (ids are in rovctl.payload.protocol)."""
+
+    payload: int
+    action: int
+    arg: int = 0
+
+
+@dataclass(frozen=True)
+class PayloadState:
+    """Link state: "disconnected" | "connecting" | "bridge" (TCP up) | "ready" (MCU answering)."""
+
+    state: str
+    detail: str = ""
+
+
+@dataclass(frozen=True)
+class PayloadReply:
+    payload: int
+    action: int
+    status: int
+    text: str
+
+
+@dataclass(frozen=True)
+class CameraFrame:
+    camera: int
+    frame: object  # BGR numpy array, overlay already drawn if enabled
+    frame_id: int
+    fps: float
+    latency_ms: float  # above the best case seen; approximate
+    ts: float
+
+
+@dataclass(frozen=True)
+class CameraStatus:
+    camera: int
+    online: bool

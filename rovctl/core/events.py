@@ -39,3 +39,8 @@ class Topics:
     MAVLINK_SET_MODE = "mavlink.command.set_mode"
     ADMIN_REQUEST = "admin.request"
     ADMIN_RESULT = "admin.result"
+    PAYLOAD_COMMAND = "payload.command" 
+    PAYLOAD_STATE = "payload.state" 
+    PAYLOAD_REPLY = "payload.reply"  
+    VIDEO_FRAME = "video.frame"  
+    VIDEO_STATUS = "video.status" 
