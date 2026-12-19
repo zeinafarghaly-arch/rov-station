@@ -272,7 +272,6 @@ class InputPoller(Service):
 
 
     def _publish_neutral(self) -> None:
-        """Final all-zero sample so downstream consumers never keep a stale command."""
         axes, buttons = map_inputs(self._profiles.active, None, (), self._default_deadzone)
         self._seq += 1
         self.bus.publish(

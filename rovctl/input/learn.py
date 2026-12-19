@@ -17,7 +17,7 @@ class Detector:
     def update(
         self, controller: ControllerState | None, key_events: Iterable[tuple[str, bool]] = ()
     ) -> LearnedInput | None:
-        for key, down in key_events:
+        for key, down in (key_events or ()):
             if down:
                 return LearnedInput("key", key=key)
         if controller is None:
