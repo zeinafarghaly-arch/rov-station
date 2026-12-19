@@ -10,6 +10,7 @@ import socket
 import sys
 import time
 from pathlib import Path
+from dataclasses import replace
 
 from .core.config import Config
 from .core.events import Topics
