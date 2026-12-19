@@ -28,10 +28,10 @@ bottomside address.
 ### Try it without hardware
 
 ```
-python simulate_vehicle.py                                     # fake autopilot
-python camera_streamer.py --synthetic 3 --dest 127.0.0.1:5600  # fake cameras
-python simulate_mcu.py                                         # fake Arduino
-python mnflty_bridge.py --serial socket://127.0.0.1:5003 --listen 127.0.0.1
+python -m tools.simulate_vehicle                                     # fake autopilot
+python -m bottomside.camera_streamer --synthetic 3 --dest 127.0.0.1:5600  # fake cameras
+python -m tools.simulate_mcu                                         # fake Arduino
+python -m bottomside.mnflty_bridge --serial socket://127.0.0.1:5003 --listen 127.0.0.1
 python -m rovctl
 ```
 

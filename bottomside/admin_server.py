@@ -114,7 +114,7 @@ class Handler(socketserver.StreamRequestHandler):
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    default = Path(__file__).parent / "config" / "admin_server.json"
+    default = Path(__file__).resolve().parents[1] / "config" / "admin_server.json"
     parser.add_argument("--config", type=Path, default=default)
     parser.add_argument("--dry-run", action="store_true", help="never call systemctl")
     args = parser.parse_args()

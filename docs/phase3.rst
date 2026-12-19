@@ -6,9 +6,9 @@ What it does
 
 * **MNFLTY** is a tiny framed serial protocol (start byte, length, sequence, type, data,
   CRC-8) between the bottomside computer and an Arduino driving two grippers and two pumps.
-  ``mnflty_bridge.py`` exposes the serial port as a TCP socket; the topside
+  ``bottomside/mnflty_bridge.py`` exposes the serial port as a TCP socket; the topside
   :class:`rovctl.payload.service.PayloadService` talks to it.
-* ``camera_streamer.py`` sends up to four cameras as JPEG over UDP, split into small
+* ``bottomside/camera_streamer.py`` sends up to four cameras as JPEG over UDP, split into small
   chunks. :class:`rovctl.video.viewer.VideoService` reassembles and decodes them and reports
   per-camera online/offline.
 

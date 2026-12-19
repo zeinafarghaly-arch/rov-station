@@ -50,8 +50,10 @@ def test_streamer_exits_on_sigterm_and_frees_its_port(tmp_path):
     import subprocess
 
     root = os.path.dirname(os.path.dirname(__file__))
-    proc = subprocess.Popen(
-        [sys.executable, "camera_streamer.py", "--synthetic", "1", "--dest", "127.0.0.1:59999"],
+    proc = subprocess.Popen([
+            sys.executable, "-m", "bottomside.camera_streamer",
+            "--synthetic", "1", "--dest", "127.0.0.1:59999",
+        ],
         cwd=root,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,

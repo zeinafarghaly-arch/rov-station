@@ -24,7 +24,7 @@ secret from the ``ROV_ADMIN_TOKEN`` environment variable, so the secret never ap
 config files or on the wire. The server only runs commands from a fixed allow-list of systemd
 units; there is no shell. Keep the port on the tether network only.
 
-**Dry run.** ``admin_server.py --dry-run`` lets the whole path be tested without touching a
+**Dry run.** ``bottomside/ --dry-run`` lets the whole path be tested without touching a
 real system.
 
 .. automodule:: rovctl.mavlink.service
