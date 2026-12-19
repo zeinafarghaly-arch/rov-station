@@ -1,41 +1,13 @@
 import time
-from types import SimpleNamespace
 
 import pytest
 
-from rovctl.core.bus import EventBus
 from rovctl.core.events import Topics
 from rovctl.core.messages import KeyPress
-from rovctl.input import FakeBackend, InputPoller, ProfileManager
 from tests.conftest import wait_for, wait_until
 
 
 @pytest.fixture
-def rig(make_config, profiles_dir):
-    def build(**config_overrides):
-        bus = EventBus()
-        config = make_config(**config_overrides)
-        profiles = ProfileManager(profiles_dir, "pad")
-        profiles.load_all()
-        backend = FakeBackend()
-        poller = InputPoller(bus, config, backend, profiles)
-        return SimpleNamespace(
-            bus=bus, config=config, profiles=profiles, backend=backend, poller=poller
-        )
-
-    created = []
-
-    def factory(**kwargs):
-        r = build(**kwargs)
-        created.append(r)
-        return r
-
-    yield factory
-    for r in created:
-        r.poller.stop()
-        r.poller.join(2)
-
-
 def state_with(predicate):
     return lambda e: e.topic == Topics.INPUT_STATE and predicate(e.payload)
 

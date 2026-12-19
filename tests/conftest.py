@@ -1,10 +1,13 @@
 import json
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
+from rovctl.core.bus import EventBus
 from rovctl.core.config import Config, deep_merge
+from rovctl.input import FakeBackend, InputPoller, ProfileManager
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -53,9 +56,32 @@ def make_config(tmp_path, profiles_dir):
 
     return _make
 
+@pytest.fixture
+def rig(make_config, profiles_dir):
+    def build(**config_overrides):
+        bus = EventBus()
+        config = make_config(**config_overrides)
+        profiles = ProfileManager(profiles_dir, "pad")
+        profiles.load_all()
+        backend = FakeBackend()
+        poller = InputPoller(bus, config, backend, profiles)
+        return SimpleNamespace(
+            bus=bus, config=config, profiles=profiles, backend=backend, poller=poller
+        )
+
+    created = []
+
+    def factory(**kwargs):
+        r = build(**kwargs)
+        created.append(r)
+        return r
+
+    yield factory
+    for r in created:
+        r.poller.stop()
+        r.poller.join(2)
 
 def wait_for(sub, predicate, timeout=2.0):
-    """Return the first event from `sub` satisfying `predicate`, or None on timeout."""
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         event = sub.get(timeout=0.05)
