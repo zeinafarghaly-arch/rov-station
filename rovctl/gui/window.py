@@ -110,7 +110,8 @@ class MainWindow(QMainWindow):
         self.vehicle = VehiclePanel(self.bus, list(config.get("mavlink.modes", ["MANUAL"])))
         self.payloads = PayloadPanel(self.bus)
         self.bindings = BindingsTab(self.bus, app.profiles)
-        self.admin = AdminTab(self.bus, list(config.get("admin.services", ["mavlink", "mnflty"])))
+        services = config.get("admin.services", ["bridge", "camera", "mavproxy"])
+        self.admin = AdminTab(self.bus, list(services))
         self.status_panel = StatusPanel(list(self.status_model.vehicle_text()), LINKS)
         self.log_panel = LogPanel(str(config.get("gui.log_level", "INFO")))
 
@@ -235,7 +236,7 @@ def run_gui(app) -> int:
     window.show()
     qt.aboutToQuit.connect(window.close)
 
-    # Python signal handlers only run while Python code runs: tick so Ctrl+C works.
+
     signal.signal(signal.SIGINT, lambda *_: qt.quit())
     signal.signal(signal.SIGTERM, lambda *_: qt.quit())
     watchdog = QTimer()

@@ -32,7 +32,7 @@
     "port": 5001,
     "timeout_s": 25,
     "poll_s": 5.0,
-    "services": ["mavlink", "mnflty", "camera"]
+    "services": ["bridge", "camera", "mavproxy"]
   },
   "payload": {
     "host": "192.168.2.2",
