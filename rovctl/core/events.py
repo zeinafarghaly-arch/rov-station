@@ -41,7 +41,7 @@ class Topics:
     VIDEO_FRAME = "video.frame"
     VIDEO_STATUS = "video.status"
 
-    INPUT_LEARN_START = "input.learn.start" 
-    INPUT_LEARN_CANCEL = "input.learn.cancel"  
-    INPUT_LEARNED = "input.learned"  
-    LOG_RECORD = "log.record"  
+    INPUT_LEARN_START = "input.learn.start"
+    INPUT_LEARN_CANCEL = "input.learn.cancel"
+    INPUT_LEARNED = "input.learned"
+    LOG_RECORD = "log.record"

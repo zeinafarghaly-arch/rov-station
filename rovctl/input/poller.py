@@ -22,8 +22,8 @@ from .profiles import ProfileManager
 
 log = logging.getLogger(__name__)
 
-LEARN_TIMEOUT_S = 10.0  
-RELEASE_TIMEOUT_S = 3.0  
+LEARN_TIMEOUT_S = 10.0
+RELEASE_TIMEOUT_S = 3.0
 
 
 class InputPoller(Service):

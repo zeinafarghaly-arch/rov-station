@@ -101,7 +101,7 @@ class Application:
             ProfileService(self.bus, config, self.profiles),
             InputPoller(self.bus, config, create_backend(config), self.profiles),
         ]
-        if console: 
+        if console:
             self.services.insert(0, ConsoleMonitor(self.bus, show_state=monitor))
 
     def start(self) -> None:
@@ -183,7 +183,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         print("Or run without a GUI: python -m rovctl --headless", file=sys.stderr)
         return 2
-    config.set("input.keyboard.source", "bus") 
+    config.set("input.keyboard.source", "bus")
     return run_gui(Application(config, console=False))
 
 

@@ -171,7 +171,7 @@ class PayloadService(Service):
     def _to_command(self, event) -> PayloadCommand | None:
         if event.topic == Topics.PAYLOAD_COMMAND:
             return event.payload
-        press = event.payload 
+        press = event.payload
         if not press.pressed:
             return None
         if press.action in DIRECT:

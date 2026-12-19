@@ -25,7 +25,7 @@ def test_cameras_partial_and_stale():
     m.on_frame(0, 10.0)
     m.on_frame(1, 10.0)
     assert by_name(m, 10.5)["Cameras"] == WARN
-    assert not m.camera_online(0, 13.0) 
+    assert not m.camera_online(0, 13.0)
     m.on_camera_status(1, False)
     assert not m.camera_online(1, 10.5)
 

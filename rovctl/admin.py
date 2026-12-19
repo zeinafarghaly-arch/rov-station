@@ -9,8 +9,8 @@ import os
 import socket
 import sys
 import time
-from pathlib import Path
 from dataclasses import replace
+from pathlib import Path
 
 from .core.config import Config
 from .core.events import Topics

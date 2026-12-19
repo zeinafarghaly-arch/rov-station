@@ -5,7 +5,7 @@ from collections.abc import Iterable
 from ..core.messages import LearnedInput
 from .backends import ControllerState
 
-AXIS_THRESHOLD = 0.6 
+AXIS_THRESHOLD = 0.6
 
 
 class Detector:

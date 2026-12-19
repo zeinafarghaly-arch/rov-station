@@ -188,7 +188,7 @@ def main() -> None:
     finally:
         if bridge.link is not None:
             bridge.link.stop()
-            bridge.link.join(2.0) 
+            bridge.link.join(2.0)
 
 
 if __name__ == "__main__":

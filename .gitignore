@@ -7,3 +7,5 @@ __pycache__/
 logs/
 config/local.json
 docs/_build/
+.venv*/
+*.log

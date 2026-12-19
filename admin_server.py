@@ -125,7 +125,7 @@ def main() -> None:
         parser.error("set ROV_ADMIN_TOKEN to a secret of at least 16 characters")
     config = json.loads(args.config.read_text(encoding="utf-8"))
     address = (config["bind"], config["port"])
-    signal.signal(signal.SIGTERM, signal.default_int_handler) 
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
     with AdminServer(address, token, config["services"], args.dry_run) as server:
         log.info("Listening on %s:%s%s", *address, " (dry run)" if args.dry_run else "")
         try:

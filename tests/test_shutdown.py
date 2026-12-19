@@ -58,4 +58,4 @@ def test_streamer_exits_on_sigterm_and_frees_its_port(tmp_path):
     )
     time.sleep(1.5)
     proc.send_signal(signal.SIGTERM)
-    assert proc.wait(timeout=6) is not None  
+    assert proc.wait(timeout=6) is not None

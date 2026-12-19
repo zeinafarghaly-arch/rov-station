@@ -40,7 +40,7 @@ try:
             next_status = now + 1.0
         try:
             data, _ = sock.recvfrom(2048)
-        except (socket.timeout, ConnectionResetError):
+        except (TimeoutError, ConnectionResetError):
             continue
         for msg in decoder.parse_buffer(data) or []:
             kind = msg.get_type()

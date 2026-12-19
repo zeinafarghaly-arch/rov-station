@@ -7,14 +7,14 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 pytest.importorskip("PySide6")
 
-from PySide6.QtCore import Qt 
-from PySide6.QtWidgets import QApplication  
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QApplication
 
-from rovctl.app import Application  
-from rovctl.core.events import Topics  
-from rovctl.core.messages import CameraFrame, LearnedInput, LogMessage  
-from rovctl.gui.keymap import key_name 
-from rovctl.gui.window import MainWindow  
+from rovctl.app import Application
+from rovctl.core.events import Topics
+from rovctl.core.messages import CameraFrame, LearnedInput, LogMessage
+from rovctl.gui.keymap import key_name
+from rovctl.gui.window import MainWindow
 
 
 @pytest.fixture(scope="module")

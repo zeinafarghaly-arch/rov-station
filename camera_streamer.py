@@ -98,7 +98,7 @@ def main() -> None:
         parser.error(f"at most {MAX_CAMERAS} cameras")
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 2 * 1024 * 1024)
-    signal.signal(signal.SIGTERM, signal.default_int_handler) 
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
     halt = threading.Event()
     threads = [
         threading.Thread(target=stream, args=(i, spec, args, sock, dest, halt), daemon=True)

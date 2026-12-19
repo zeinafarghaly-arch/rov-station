@@ -15,14 +15,14 @@ def test_button_press_is_detected_once_released_first():
 
 def test_input_already_held_when_learning_starts_is_ignored():
     d = Detector()
-    assert d.update(pad(buttons=(True, False))) is None  
+    assert d.update(pad(buttons=(True, False))) is None
     assert d.update(pad(buttons=(True, False))) is None
     assert d.update(pad(buttons=(True, True))).index == 1
 
 
 def test_axis_must_move_far_from_rest_and_reports_direction():
     d = Detector()
-    d.update(pad(axes=(-1.0, 0.0))) 
+    d.update(pad(axes=(-1.0, 0.0)))
     assert d.update(pad(axes=(-0.9, 0.2))) is None
     found = d.update(pad(axes=(-1.0, -0.8)))
     assert (found.kind, found.index) == ("axis", 1)

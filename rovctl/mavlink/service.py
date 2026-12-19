@@ -119,7 +119,7 @@ class MAVLinkService(Service):
             elif source != self.target:
                 continue
             elif kind == "AHRS2":
-                self.depth_m = -float(msg.altitude) 
+                self.depth_m = -float(msg.altitude)
             elif kind == "ATTITUDE":
                 roll, pitch, yaw = (math.degrees(a) for a in (msg.roll, msg.pitch, msg.yaw))
                 self.attitude = (round(roll, 1), round(pitch, 1), round(yaw % 360, 1))

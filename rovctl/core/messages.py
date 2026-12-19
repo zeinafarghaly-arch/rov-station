@@ -65,7 +65,7 @@ class SetModeRequest:
 
 @dataclass(frozen=True)
 class AdminRequest:
-    command: str 
+    command: str
     service: str | None = None
 
 
@@ -104,7 +104,7 @@ class CameraFrame:
     frame: object
     frame_id: int
     fps: float
-    latency_ms: float 
+    latency_ms: float
     ts: float
 
 
@@ -117,11 +117,11 @@ class CameraStatus:
 
 @dataclass(frozen=True)
 class LearnedInput:
-    kind: str 
-    index: int = 0  
-    direction: str = "" 
+    kind: str
+    index: int = 0
+    direction: str = ""
     key: str = ""
-    value: float = 0.0  
+    value: float = 0.0
     controller: str = ""
     guid: str = ""
 

@@ -32,8 +32,8 @@ from .status import LINKS, StatusModel
 
 log = logging.getLogger(__name__)
 
-PUMP_MS = 30  
-REFRESH_MS = 250  
+PUMP_MS = 30
+REFRESH_MS = 250
 TEXT_WIDGETS = (
     QLineEdit,
     QComboBox,

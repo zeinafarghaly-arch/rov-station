@@ -2,7 +2,6 @@ import time
 
 from rovctl.core.events import Topics
 from tests.conftest import wait_for
-from tests.test_poller import rig  
 
 
 def test_learn_reports_the_pressed_button_and_does_not_actuate(rig):
@@ -20,10 +19,10 @@ def test_learn_reports_the_pressed_button_and_does_not_actuate(rig):
     time.sleep(0.3)
     r.backend.set_button(1, False)
     time.sleep(0.3)
-    assert buttons.drain() == [] 
+    assert buttons.drain() == []
 
 
-def test_normal_operation_resumes_after_learning(rig):  
+def test_normal_operation_resumes_after_learning(rig):
     r = rig()
     learned = r.bus.subscribe(Topics.INPUT_LEARNED)
     buttons = r.bus.subscribe(Topics.INPUT_BUTTON, maxsize=100)

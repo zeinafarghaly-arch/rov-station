@@ -29,7 +29,7 @@ def test_binding_any_input_to_any_action():
 
 def test_conflict_two_actions_on_one_input_is_reported_and_blocks_saving():
     d = draft()
-    d.set_binding(Row(("button", 0), "arm")) 
+    d.set_binding(Row(("button", 0), "arm"))
     assert d.conflict_rows() == {i for i, r in enumerate(d.rows) if r.source == ("button", 0)}
     assert "Button 0" in d.warnings()[0]
     with pytest.raises(BindingError):

@@ -16,8 +16,8 @@ class BindingError(ValueError):
 class Row:
     source: Source
     action: str
-    invert: bool = False  
-    value: float = 1.0 
+    invert: bool = False
+    value: float = 1.0
 
     @property
     def kind(self) -> str:

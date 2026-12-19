@@ -1,5 +1,6 @@
 import socket
 import time
+
 from pymavlink.dialects.v20 import ardupilotmega as mavlink
 
 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -9,7 +10,7 @@ mav.srcSystem = 1
 
 print("Sending simulated heartbeats...")
 
-for i in range(10):
+for _ in range(10):
     msg = mavlink.MAVLink_heartbeat_message(
         mavlink.MAV_TYPE_SUBMARINE,
         mavlink.MAV_AUTOPILOT_ARDUPILOTMEGA,
@@ -21,12 +22,12 @@ for i in range(10):
     sock.sendto(msg.pack(mav), ("127.0.0.1", 14550))
 
     depth_msg = mavlink.MAVLink_ahrs2_message(
-        0.0,  
-        0.0,   
-        0.0,   
-        -2.5,   
-        0,      
-        0      
+        0.0,
+        0.0,
+        0.0,
+        -2.5,
+        0,
+        0
     )
     print("Sending AHRS2:", depth_msg)
 
