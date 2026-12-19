@@ -7,16 +7,12 @@ from typing import Any
 
 @dataclass(frozen=True)
 class Event:
-    """Immutable message delivered to bus subscribers."""
-
     topic: str
     payload: Any = None
     ts: float = field(default_factory=time.monotonic)
 
 
 class Topics:
-    """Topic names. Modules agree on these strings, never on each other's internals."""
-
     INPUT_STATE = "input.state"
     INPUT_BUTTON = "input.button"
     INPUT_KEY = "input.key"
@@ -39,8 +35,13 @@ class Topics:
     MAVLINK_SET_MODE = "mavlink.command.set_mode"
     ADMIN_REQUEST = "admin.request"
     ADMIN_RESULT = "admin.result"
-    PAYLOAD_COMMAND = "payload.command" 
-    PAYLOAD_STATE = "payload.state" 
-    PAYLOAD_REPLY = "payload.reply"  
-    VIDEO_FRAME = "video.frame"  
-    VIDEO_STATUS = "video.status" 
+    PAYLOAD_COMMAND = "payload.command"
+    PAYLOAD_STATE = "payload.state"
+    PAYLOAD_REPLY = "payload.reply"
+    VIDEO_FRAME = "video.frame"
+    VIDEO_STATUS = "video.status"
+
+    INPUT_LEARN_START = "input.learn.start" 
+    INPUT_LEARN_CANCEL = "input.learn.cancel"  
+    INPUT_LEARNED = "input.learned"  
+    LOG_RECORD = "log.record"  

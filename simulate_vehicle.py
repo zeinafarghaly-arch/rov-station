@@ -35,6 +35,8 @@ try:
                 mavlink.MAV_TYPE_SUBMARINE, mavlink.MAV_AUTOPILOT_ARDUPILOTMEGA,
                 base, mode, mavlink.MAV_STATE_ACTIVE, 3))
             send(mavlink.MAVLink_ahrs2_message(0.0, 0.0, 0.0, -2.5, 0, 0))
+            send(mavlink.MAVLink_attitude_message(0, 0.05, -0.02, 1.0, 0, 0, 0))
+            send(mavlink.MAVLink_sys_status_message(0, 0, 0, 0, 15800, 0, 76, 0, 0, 0, 0, 0, 0))
             next_status = now + 1.0
         try:
             data, _ = sock.recvfrom(2048)

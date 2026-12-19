@@ -5,6 +5,7 @@ import asyncio
 import logging
 import logging.handlers
 import queue
+import signal
 import threading
 import time
 
@@ -17,8 +18,6 @@ SILENT_AFTER_S = 3.0
 
 
 class SerialLink(threading.Thread):
-    """Owns the serial port: opens it, retries with back-off, reads and writes frames."""
-
     def __init__(self, url: str, baud: int, on_frame) -> None:
         super().__init__(daemon=True, name="serial-link")
         self.url, self.baud, self.on_frame = url, baud, on_frame
@@ -84,10 +83,12 @@ class Bridge:
         self.link.start()
         server = await asyncio.start_server(self._client, self.args.listen, self.args.port)
         log.info("Listening on %s:%d", self.args.listen, self.args.port)
-        async with server:
-            await server.serve_forever()
-
-    # -- serial -> clients ---------------------------------------------------------------
+        try:
+            async with server:
+                await server.serve_forever()
+        finally:
+            for writer in list(self.clients):
+                writer.close()
 
     def _from_serial(self, frame: P.Frame) -> None:  # serial thread
         self.loop.call_soon_threadsafe(self._deliver, frame)
@@ -106,7 +107,6 @@ class Bridge:
         log.info("BRIDGE -> %s  %s", self.clients.get(writer, "?"), P.describe(frame))
         writer.write(P.encode(frame))
 
-    # -- clients -> serial ---------------------------------------------------------------
 
     async def _client(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         host, port = writer.get_extra_info("peername")[:2]
@@ -179,10 +179,16 @@ def main() -> None:
     for handler in handlers:
         handler.setFormatter(fmt)
     logging.basicConfig(level=logging.INFO, handlers=handlers)
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
+    bridge = Bridge(args)
     try:
-        asyncio.run(Bridge(args).serve())
+        asyncio.run(bridge.serve())
     except KeyboardInterrupt:
         log.info("Stopped")
+    finally:
+        if bridge.link is not None:
+            bridge.link.stop()
+            bridge.link.join(2.0) 
 
 
 if __name__ == "__main__":

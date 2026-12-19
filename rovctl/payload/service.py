@@ -21,14 +21,24 @@ DEFAULTS = {
     "backoff_min_s": 0.5,
     "backoff_max_s": 8.0,
 }
-# Controller button -> (payload, first press, second press)
 TOGGLES = {
     "gripper_toggle": (P.GRIPPER_1, P.GRIPPER_CLOSE, P.GRIPPER_OPEN),
+    "gripper1_toggle": (P.GRIPPER_1, P.GRIPPER_CLOSE, P.GRIPPER_OPEN),
     "gripper2_toggle": (P.GRIPPER_2, P.GRIPPER_CLOSE, P.GRIPPER_OPEN),
     "pump1_toggle": (P.PUMP_1, P.PUMP_ON, P.PUMP_OFF),
     "pump2_toggle": (P.PUMP_2, P.PUMP_ON, P.PUMP_OFF),
 }
 
+DIRECT = {
+    "gripper1_open": (P.GRIPPER_1, P.GRIPPER_OPEN),
+    "gripper1_close": (P.GRIPPER_1, P.GRIPPER_CLOSE),
+    "gripper2_open": (P.GRIPPER_2, P.GRIPPER_OPEN),
+    "gripper2_close": (P.GRIPPER_2, P.GRIPPER_CLOSE),
+    "pump1_on": (P.PUMP_1, P.PUMP_ON),
+    "pump1_off": (P.PUMP_1, P.PUMP_OFF),
+    "pump2_on": (P.PUMP_2, P.PUMP_ON),
+    "pump2_off": (P.PUMP_2, P.PUMP_OFF),
+}
 
 class PayloadService(Service):
     name = "payload"
@@ -68,8 +78,6 @@ class PayloadService(Service):
             self.wait(backoff)
             backoff = min(backoff * 2, cfg["backoff_max_s"])
         self._close()
-
-    # -- connection ----------------------------------------------------------------------
 
     def _connect(self) -> bool:
         self._set_state("connecting", f"{self.cfg['host']}:{self.cfg['port']}")
@@ -163,8 +171,12 @@ class PayloadService(Service):
     def _to_command(self, event) -> PayloadCommand | None:
         if event.topic == Topics.PAYLOAD_COMMAND:
             return event.payload
-        press = event.payload  # INPUT_BUTTON
-        if not press.pressed or press.action not in TOGGLES:
+        press = event.payload 
+        if not press.pressed:
+            return None
+        if press.action in DIRECT:
+            return PayloadCommand(*DIRECT[press.action])
+        if press.action not in TOGGLES:
             return None
         payload, first, second = TOGGLES[press.action]
         return PayloadCommand(payload, second if self._last_action.get(payload) == first else first)
@@ -174,7 +186,6 @@ class PayloadService(Service):
             cmd, _ = self._pending.pop(seq)
             self._notify("error", f"{P.action_name(cmd.payload, cmd.action)}: no reply")
 
-    # -- reporting -----------------------------------------------------------------------
 
     def _set_state(self, state: str, detail: str = "") -> None:
         if (state, detail) == self.state and state != "disconnected":

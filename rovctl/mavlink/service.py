@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import math
 import time
 
 from pymavlink import mavutil
@@ -23,8 +24,6 @@ DEFAULTS = {
 
 
 def manual_control_values(axes: dict[str, float]) -> tuple[int, int, int, int]:
-    """Map -1..1 actions to ArduSub MANUAL_CONTROL (x, y, z, r). z neutral is 500."""
-
     def axis(name: str) -> float:
         return max(-1.0, min(1.0, axes.get(name, 0.0)))
 
@@ -50,6 +49,9 @@ class MAVLinkService(Service):
         self.armed: bool | None = None
         self.mode: str | None = None
         self.depth_m: float | None = None
+        self.attitude: tuple[float, float, float] | None = None  # roll, pitch, yaw in degrees
+        self.battery_v: float | None = None
+        self.battery_pct: int | None = None
         self.pending_arm: tuple[bool, float] | None = None  # (wanted, deadline)
         self.pending_mode: tuple[str, float] | None = None
         self._input = None  # latest InputSnapshot
@@ -65,7 +67,6 @@ class MAVLinkService(Service):
             Topics.INPUT_BUTTON,
             maxsize=100,
         )
-        # Only the newest input sample matters.
         self._inputs = self.bus.subscribe(Topics.INPUT_STATE, maxsize=1)
 
     def run(self) -> None:
@@ -118,7 +119,14 @@ class MAVLinkService(Service):
             elif source != self.target:
                 continue
             elif kind == "AHRS2":
-                self.depth_m = -float(msg.altitude)  # positive = below the surface
+                self.depth_m = -float(msg.altitude) 
+            elif kind == "ATTITUDE":
+                roll, pitch, yaw = (math.degrees(a) for a in (msg.roll, msg.pitch, msg.yaw))
+                self.attitude = (round(roll, 1), round(pitch, 1), round(yaw % 360, 1))
+            elif kind == "SYS_STATUS":
+                volts = msg.voltage_battery
+                self.battery_v = round(volts / 1000, 2) if 0 < volts < 65535 else None
+                self.battery_pct = msg.battery_remaining if msg.battery_remaining >= 0 else None
             elif kind == "COMMAND_ACK":
                 self._on_ack(msg)
 
@@ -246,7 +254,8 @@ class MAVLinkService(Service):
     def _check_link(self, now: float) -> None:
         if self.connected and now - self.last_heartbeat > self.settings["heartbeat_timeout_s"]:
             self.connected = False
-            self.armed = self.mode = self.depth_m = None
+            self.armed = self.mode = self.depth_m = self.attitude = None
+            self.battery_v = self.battery_pct = None
             self.pending_arm = self.pending_mode = None
             self._send_manual({})
             self._notify("error", "FAILSAFE: MAVLink heartbeat lost - sending neutral")
@@ -256,7 +265,16 @@ class MAVLinkService(Service):
     def _publish_telemetry(self) -> None:
         self.bus.publish(
             Topics.MAVLINK_TELEMETRY,
-            TelemetrySnapshot(armed=self.armed, mode=self.mode, depth_m=self.depth_m),
+            TelemetrySnapshot(
+                armed=self.armed,
+                mode=self.mode,
+                depth_m=self.depth_m,
+                roll_deg=self.attitude[0] if self.attitude else None,
+                pitch_deg=self.attitude[1] if self.attitude else None,
+                yaw_deg=self.attitude[2] if self.attitude else None,
+                battery_v=self.battery_v,
+                battery_pct=self.battery_pct,
+            ),
         )
 
     def _notify(self, level: str, message: str) -> None:

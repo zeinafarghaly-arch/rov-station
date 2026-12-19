@@ -5,8 +5,6 @@ from dataclasses import dataclass, field
 
 @dataclass(frozen=True)
 class InputSnapshot:
-    """One fixed-rate sample of operator intent. Treat the dicts as read-only."""
-
     seq: int
     ts: float
     controller: str | None
@@ -51,24 +49,23 @@ class Notification:
 
 @dataclass(frozen=True)
 class TelemetrySnapshot:
-    """Latest telemetry received from the ROV."""
-
     armed: bool | None = None
     mode: str | None = None
     depth_m: float | None = None
+    roll_deg: float | None = None
+    pitch_deg: float | None = None
+    yaw_deg: float | None = None
+    battery_v: float | None = None
+    battery_pct: int | None = None
 
 @dataclass(frozen=True)
 class SetModeRequest:
-    """Request a change to the vehicle's flight mode."""
-
     mode: str
 
 
 @dataclass(frozen=True)
 class AdminRequest:
-    """An admin command for the bottomside computer."""
-
-    command: str  # "status" | "restart" | "reboot" | "poweroff"
+    command: str 
     service: str | None = None
 
 
@@ -78,11 +75,10 @@ class AdminResult:
     ok: bool
     message: str
     data: dict = field(default_factory=dict)
+    polled: bool = False
 
 @dataclass(frozen=True)
 class PayloadCommand:
-    """Ask the microcontroller to do something (ids are in rovctl.payload.protocol)."""
-
     payload: int
     action: int
     arg: int = 0
@@ -90,8 +86,6 @@ class PayloadCommand:
 
 @dataclass(frozen=True)
 class PayloadState:
-    """Link state: "disconnected" | "connecting" | "bridge" (TCP up) | "ready" (MCU answering)."""
-
     state: str
     detail: str = ""
 
@@ -107,10 +101,10 @@ class PayloadReply:
 @dataclass(frozen=True)
 class CameraFrame:
     camera: int
-    frame: object  # BGR numpy array, overlay already drawn if enabled
+    frame: object
     frame_id: int
     fps: float
-    latency_ms: float  # above the best case seen; approximate
+    latency_ms: float 
     ts: float
 
 
@@ -118,3 +112,24 @@ class CameraFrame:
 class CameraStatus:
     camera: int
     online: bool
+
+
+
+@dataclass(frozen=True)
+class LearnedInput:
+    kind: str 
+    index: int = 0  
+    direction: str = "" 
+    key: str = ""
+    value: float = 0.0  
+    controller: str = ""
+    guid: str = ""
+
+
+@dataclass(frozen=True)
+class LogMessage:
+    levelno: int
+    level: str
+    logger: str
+    message: str
+    ts: float

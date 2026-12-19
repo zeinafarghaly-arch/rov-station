@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import signal
 import socket
 import threading
 import time
@@ -97,6 +98,7 @@ def main() -> None:
         parser.error(f"at most {MAX_CAMERAS} cameras")
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 2 * 1024 * 1024)
+    signal.signal(signal.SIGTERM, signal.default_int_handler) 
     halt = threading.Event()
     threads = [
         threading.Thread(target=stream, args=(i, spec, args, sock, dest, halt), daemon=True)
@@ -109,9 +111,12 @@ def main() -> None:
         while True:
             time.sleep(0.5)
     except KeyboardInterrupt:
+        pass
+    finally:
         halt.set()
         for thread in threads:
-            thread.join(1.0)
+            thread.join(2.0)
+        sock.close()
 
 
 if __name__ == "__main__":

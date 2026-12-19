@@ -83,7 +83,7 @@ class ConsoleMonitor(Service):
 
 
 class Application:
-    def __init__(self, config: Config, monitor: bool = False) -> None:
+    def __init__(self, config: Config, monitor: bool = False, console: bool = True) -> None:
         self.config = config
         setup_logging(config)
         self.bus = EventBus()
@@ -94,7 +94,6 @@ class Application:
         self.profiles.load_all()
         self._shutdown = threading.Event()
         self.services: list[Service] = [
-            ConsoleMonitor(self.bus, show_state=monitor),
             MAVLinkService(self.bus, config.get("mavlink")),
             AdminService(self.bus, config.get("admin", {})),
             PayloadService(self.bus, config.get("payload", {})),
@@ -102,6 +101,8 @@ class Application:
             ProfileService(self.bus, config, self.profiles),
             InputPoller(self.bus, config, create_backend(config), self.profiles),
         ]
+        if console: 
+            self.services.insert(0, ConsoleMonitor(self.bus, show_state=monitor))
 
     def start(self) -> None:
         for service in self.services:
@@ -141,7 +142,10 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument(
         "--config", type=Path, default=_PROJECT_ROOT / "config" / "default.json", help="base config"
     )
-    parser.add_argument("--monitor", action="store_true", help="print live input state")
+    parser.add_argument(
+        "--headless", action="store_true", help="no GUI: run in the console (Phases 1-3 style)"
+    )
+    parser.add_argument("--monitor", action="store_true", help="print live input state (headless)")
     parser.add_argument("--backend", choices=["pygame", "fake"], help="override input.backend")
     parser.add_argument("--profile", help="override input.default_profile")
     parser.add_argument("--poll-hz", type=float, help="override input.poll_hz")
@@ -168,7 +172,19 @@ def main(argv: list[str] | None = None) -> int:
     except ConfigError as exc:
         print(f"Configuration error: {exc}", file=sys.stderr)
         return 2
-    return Application(config, monitor=args.monitor).run()
+    if args.headless or args.monitor:
+        return Application(config, monitor=args.monitor).run()
+    try:
+        from .gui.window import run_gui
+    except ImportError as exc:
+        print(
+            f"GUI unavailable ({exc}). Install it with: python -m pip install PySide6-Essentials",
+            file=sys.stderr,
+        )
+        print("Or run without a GUI: python -m rovctl --headless", file=sys.stderr)
+        return 2
+    config.set("input.keyboard.source", "bus") 
+    return run_gui(Application(config, console=False))
 
 
 if __name__ == "__main__":

@@ -1,9 +1,3 @@
-"""Fixed-rate input sampling thread.
-
-Runs in its own thread and talks to the rest of the program only through the event bus
-(``publish`` never blocks), so the GUI, network and video code cannot delay sampling.
-"""
-
 from __future__ import annotations
 
 import logging
@@ -22,10 +16,14 @@ from ..core.messages import (
 )
 from ..core.service import Service
 from .backends import BackendFrame, ControllerState, InputBackend
+from .learn import Detector, inputs_idle
 from .mapper import map_inputs
 from .profiles import ProfileManager
 
 log = logging.getLogger(__name__)
+
+LEARN_TIMEOUT_S = 10.0  
+RELEASE_TIMEOUT_S = 3.0  
 
 
 class InputPoller(Service):
@@ -56,9 +54,16 @@ class InputPoller(Service):
         self._retry_s = 1.0
         self._keyboard_enabled = True
         self._gui_keys = None
+        self._learn_cmds = None
+        self._detector: Detector | None = None
+        self._learn_deadline = 0.0
+        self._release_deadline: float | None = None
 
     def setup(self) -> None:
         self._gui_keys = self.bus.subscribe(Topics.GUI_KEY, maxsize=256)
+        self._learn_cmds = self.bus.subscribe(
+            Topics.INPUT_LEARN_START, Topics.INPUT_LEARN_CANCEL, maxsize=16
+        )
         self._load_settings()
 
     def _load_settings(self) -> None:
@@ -99,11 +104,17 @@ class InputPoller(Service):
     def _tick(self) -> None:
         frame = self._poll()
         self._update_devices(frame)
-        self._handle_keys(frame)
+        key_events = self._handle_keys(frame)
 
         profile = self._profiles.active
         controller = self._known.get(self._primary) if self._primary is not None else None
-        axes, buttons = map_inputs(profile, controller, self._keys_down, self._default_deadzone)
+        held_neutral = self._learn_step(controller, key_events)
+        axes, buttons = map_inputs(
+            profile,
+            None if held_neutral else controller,
+            () if held_neutral else self._keys_down,
+            self._default_deadzone,
+        )
         self._publish_button_edges(buttons)
         self._seq += 1
         self.bus.publish(
@@ -117,6 +128,33 @@ class InputPoller(Service):
                 keys_down=frozenset(self._keys_down),
             ),
         )
+
+    def _learn_step(
+        self, controller: ControllerState | None, key_events: list[tuple[str, bool]]
+    ) -> bool:
+        now = time.monotonic()
+        for event in self._learn_cmds.drain():
+            if event.topic == Topics.INPUT_LEARN_START:
+                self._detector = Detector()
+                self._learn_deadline = now + LEARN_TIMEOUT_S
+                self._release_deadline = None
+                log.info("Learn mode: waiting for an input")
+            else:
+                self._detector = None
+                self._release_deadline = now + RELEASE_TIMEOUT_S
+        if self._detector is not None:
+            found = self._detector.update(controller, key_events)
+            if found is not None or now > self._learn_deadline:
+                self.bus.publish(Topics.INPUT_LEARNED, found)  # None means timed out
+                self._detector = None
+                self._release_deadline = now + RELEASE_TIMEOUT_S
+            return True
+        if self._release_deadline is not None:
+            if now > self._release_deadline or inputs_idle(controller, self._keys_down):
+                self._release_deadline = None
+                return False
+            return True
+        return False
 
     def _poll(self) -> BackendFrame:
         if not self._backend_ok:
@@ -198,9 +236,7 @@ class InputPoller(Service):
         )
         self._notify("info", f"Profile '{match.name}' loaded for {pad.name}")
 
-    # -- keyboard and button edges -----------------------------------------------------
-
-    def _handle_keys(self, frame: BackendFrame) -> None:
+    def _handle_keys(self, frame: BackendFrame) -> list[tuple[str, bool]]:
         events = [(e.key, e.down) for e in frame.key_events]
         if self._gui_keys is not None:
             events += [(e.payload.key, e.payload.down) for e in self._gui_keys.drain()]

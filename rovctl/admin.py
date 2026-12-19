@@ -8,6 +8,7 @@ import logging
 import os
 import socket
 import sys
+import time
 from pathlib import Path
 
 from .core.config import Config
@@ -22,7 +23,6 @@ COMMANDS = ("status", "restart", "reboot", "poweroff")
 
 
 def send_command(settings: dict, request: AdminRequest) -> AdminResult:
-    """Send one command. Never raises: failures come back as ok=False."""
     cfg = {**DEFAULTS, **settings}
     token = os.environ.get("ROV_ADMIN_TOKEN", "")
     if not token:
@@ -47,30 +47,46 @@ def send_command(settings: dict, request: AdminRequest) -> AdminResult:
 
 
 class AdminService(Service):
-    """Runs admin requests off the bus so network waits never block control."""
-
     name = "admin-client"
 
     def __init__(self, bus, settings: dict | None = None) -> None:
         super().__init__(bus)
         self.settings = settings or {}
         self._requests = None
+        self._reachable: bool | None = None
 
     def setup(self) -> None:
         self._requests = self.bus.subscribe(Topics.ADMIN_REQUEST, maxsize=16)
 
     def run(self) -> None:
+        poll_s = float(self.settings.get("poll_s", 5.0))
+        next_poll = time.monotonic()
         while not self.stopping:
             event = self._requests.get(timeout=0.2)
-            if event is None:
-                continue
-            result = send_command(self.settings, event.payload)
-            self.bus.publish(Topics.ADMIN_RESULT, result)
-            level = "info" if result.ok else "error"
-            self.bus.publish(
-                Topics.UI_NOTIFY,
-                Notification(level, f"Admin {result.command}: {result.message}", self.name),
-            )
+            if event is not None:
+                result = send_command(self.settings, event.payload)
+                self.bus.publish(Topics.ADMIN_RESULT, result)
+                level = "info" if result.ok else "error"
+                self._notify(level, f"{result.command}: {result.message}")
+            polling = poll_s > 0 and bool(os.environ.get("ROV_ADMIN_TOKEN"))
+            if polling and time.monotonic() >= next_poll:
+                result = replace(
+                    send_command({**self.settings, "timeout_s": 2.0}, AdminRequest("status")),
+                    polled=True,
+                )
+                next_poll = time.monotonic() + poll_s
+                self.bus.publish(Topics.ADMIN_RESULT, result)
+                if result.ok != self._reachable:
+                    self._reachable = result.ok
+                    if result.ok:
+                        self._notify("info", "Admin server reachable")
+                    else:
+                        self._notify("warning", f"Admin server unreachable: {result.message}")
+
+    def _notify(self, level: str, message: str) -> None:
+        {"info": log.info, "warning": log.warning, "error": log.error}[level](message)
+        text = message if message.startswith("Admin") else f"Admin {message}"
+        self.bus.publish(Topics.UI_NOTIFY, Notification(level, text, self.name))
 
 
 def main(argv: list[str] | None = None) -> int:

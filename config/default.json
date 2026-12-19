@@ -30,7 +30,9 @@
   "admin": {
     "host": "192.168.2.2",
     "port": 5001,
-    "timeout_s": 25
+    "timeout_s": 25,
+    "poll_s": 5.0,
+    "services": ["mavlink", "mnflty", "camera"]
   },
   "payload": {
     "host": "192.168.2.2",

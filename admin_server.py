@@ -8,6 +8,7 @@ import logging
 import os
 import secrets
 import shutil
+import signal
 import socket
 import socketserver
 import subprocess
@@ -30,7 +31,6 @@ class AdminServer(socketserver.ThreadingTCPServer):
         self.dry_run = dry_run
 
     def systemctl(self, *args: str) -> subprocess.CompletedProcess:
-        # Argument list, no shell: client text is never interpreted.
         return subprocess.run(
             ["systemctl", *args], capture_output=True, text=True, timeout=20
         )
@@ -125,6 +125,7 @@ def main() -> None:
         parser.error("set ROV_ADMIN_TOKEN to a secret of at least 16 characters")
     config = json.loads(args.config.read_text(encoding="utf-8"))
     address = (config["bind"], config["port"])
+    signal.signal(signal.SIGTERM, signal.default_int_handler) 
     with AdminServer(address, token, config["services"], args.dry_run) as server:
         log.info("Listening on %s:%s%s", *address, " (dry run)" if args.dry_run else "")
         try:
