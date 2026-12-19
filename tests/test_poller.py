@@ -7,7 +7,6 @@ from rovctl.core.messages import KeyPress
 from tests.conftest import wait_for, wait_until
 
 
-@pytest.fixture
 def state_with(predicate):
     return lambda e: e.topic == Topics.INPUT_STATE and predicate(e.payload)
 
@@ -19,7 +18,7 @@ def test_publishes_state_at_the_configured_rate(rig):
     time.sleep(1.0)
     r.poller.stop()
     r.poller.join(2)
-    count = len(sub.drain()) - 1  # last one is the final neutral sample
+    count = len(sub.drain()) - 1
     assert 35 <= count <= 60
 
 
@@ -27,7 +26,7 @@ def test_axes_are_deadzoned_and_mapped(rig):
     r = rig()
     sub = r.bus.subscribe(Topics.INPUT_STATE, maxsize=2000)
     r.backend.add_controller()
-    r.backend.set_axis(0, 0.05)  # drift, inside dead-zone
+    r.backend.set_axis(0, 0.05)
     r.backend.set_axis(1, -1.0)
     r.poller.start()
     event = wait_for(sub, state_with(lambda s: s.controller == "Fake Pad"))
